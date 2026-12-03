@@ -1,0 +1,81 @@
+# T4-A pipeline configuration. Every job reads this file (override with T4A_CONFIG).
+# Environment overrides: T4A_LAKE, T4A_RAW, T4A_CATEGORIES (comma separated), KAFKA_BOOTSTRAP.
+
+# Amazon Reviews 2023 categories agreed with T4-B and T4-C (see contracts/README.md).
+categories: [All_Beauty, Video_Games, Musical_Instruments]
+
+paths:            # relative paths are resolved against the repository root
+  raw: data/raw
+  lake: lake
+  results: benchmarks/results
+  handover: data/handover
+
+source:
+  base_url: https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/raw
+  chunk_lines: 500000          # raw .jsonl.gz is re-chunked: gzip is not splittable
+
+kafka:
+  bootstrap: localhost:29092   # inside Docker: kafka:9092 (set by docker-compose)
+  topics:
+    clicks: clicks                    # produced by the session simulator (T4-A)
+    reviews: reviews                  # produced by the review replay (T4-A)
+    rec_impressions: rec_impressions  # produced by the serving API (T4-C)
+
+time:
+  # Reviews before stream_start are ingested in batch, reviews from stream_start on
+  # arrive through Kafka (review replay): "the future arrives as a stream".
+  stream_start: "2023-07-01"
+  # Point-in-time training set (gold.training_set): labels and time-based split.
+  label_start: "2020-01-01"
+  val_start: "2023-01-01"
+  test_start: "2023-04-01"
+  label_end: "2023-06-30"
+
+interactions:
+  # implicit-feedback strength per event type; reviews use the star rating
+  weights: {view: 1.0, rec_click: 2.0, add_to_cart: 3.0, purchase: 5.0}
+  label_event_types: [review, purchase]
+
+# Physical layout of the Delta tables (chosen by benchmarks/bench_layout.py).
+layout:
+  bronze.reviews:     {partition_by: [category]}
+  bronze.items:       {partition_by: [category]}
+  silver.reviews:     {partition_by: [category], zorder_by: [user_id]}
+  silver.items:       {zorder_by: [parent_asin]}
+  silver.events:      {partition_by: [event_date]}
+  gold.interactions:  {partition_by: [category], zorder_by: [user_id]}
+  gold.user_features: {zorder_by: [user_id]}
+  gold.item_features: {zorder_by: [parent_asin]}
+  gold.items:         {zorder_by: [parent_asin]}
+  gold.training_set:  {partition_by: [split], zorder_by: [user_id]}
+
+population:
+  size: 5000                 # simulated users (sampled from real users)
+  min_interactions: 3        # only users with some history become simulated users
+  seed: 42
+  affinity_smoothing: 1.0    # Dirichlet prior for category affinity
+  personas:                  # share of users, mean views per session, funnel probabilities
+    browser: {share: 0.55, mean_views: 7, p_cart: 0.04, p_purchase: 0.30}
+    regular: {share: 0.30, mean_views: 5, p_cart: 0.10, p_purchase: 0.45}
+    buyer:   {share: 0.15, mean_views: 3, p_cart: 0.25, p_purchase: 0.70}
+
+simulator:
+  popularity_exponent: 1.0   # item weight = interactions ** exponent
+  same_category_prob: 0.6    # browsing continuity inside a session
+  mean_gap_seconds: 35       # mean time between two events of a session
+  # relative session intensity per hour of the day (UTC), thinned Poisson process
+  hourly_profile: [0.3, 0.2, 0.15, 0.1, 0.1, 0.15, 0.3, 0.5, 0.7, 0.8, 0.85, 0.9,
+                   0.95, 0.9, 0.85, 0.85, 0.9, 1.0, 1.0, 1.0, 0.95, 0.85, 0.65, 0.45]
+  feedback:                  # reaction of simulated users to served recommendations
+    base_ctr: 0.06
+    affinity_floor: 0.3
+
+streaming:
+  trigger_seconds: 10
+  max_offsets_per_trigger: 200000
+  watermark: "10 minutes"
+  trending_window: "1 hour"
+  trending_slide: "5 minutes"
+  trending_top_n: 50
+  trending_retention_days: 7
+  silver_trigger_seconds: 60

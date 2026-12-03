@@ -1,0 +1,113 @@
+# T4-A Reviews Lakehouse. One command: `docker compose up -d` (infra + workbench),
+# `docker compose --profile stream up -d` adds the streaming job and the simulators.
+name: t4a
+
+x-env: &env
+  KAFKA_BOOTSTRAP: kafka:9092
+  SPARK_DRIVER_MEMORY: ${SPARK_DRIVER_MEMORY:-3g}
+  SPARK_SHUFFLE_PARTITIONS: ${SPARK_SHUFFLE_PARTITIONS:-24}
+  T4A_CATEGORIES: ${T4A_CATEGORIES:-}
+
+x-lakehouse: &lakehouse
+  build: .
+  image: t4a-lakehouse:1.0
+  environment: *env
+  volumes:
+    - ./:/workspace
+    # Delta tables live in a Docker volume by default (Windows/macOS bind mounts are slow
+    # for many small files). Set LAKE_DIR=./lake in .env to see the files on the host.
+    - ${LAKE_DIR:-lake}:/workspace/lake
+  depends_on:
+    kafka-init:
+      condition: service_completed_successfully
+
+services:
+  kafka:
+    image: apache/kafka:3.8.0
+    hostname: kafka
+    ports: ["29092:29092"]
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093,EXTERNAL://:29092
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092,EXTERNAL://localhost:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_NUM_PARTITIONS: 6
+      KAFKA_LOG_RETENTION_HOURS: 168
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+    volumes: [kafka-data:/var/lib/kafka/data]
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 >/dev/null 2>&1"]
+      interval: 5s
+      timeout: 10s
+      retries: 30
+
+  kafka-init:
+    image: apache/kafka:3.8.0
+    depends_on:
+      kafka: {condition: service_healthy}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        for t in clicks reviews rec_impressions; do
+          /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists \
+            --topic $$t --partitions 6 --replication-factor 1
+        done
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --list
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:v0.7.2
+    ports: ["8080:8080"]
+    environment:
+      KAFKA_CLUSTERS_0_NAME: t4a
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+    depends_on:
+      kafka: {condition: service_healthy}
+
+  # Interactive container for batch jobs, tests and benchmarks:
+  #   docker compose exec workbench python -m t4a <command>
+  workbench:
+    <<: *lakehouse
+    command: ["sleep", "infinity"]
+    ports: ["4040:4040"]
+
+  # Structured Streaming: Kafka -> bronze, trending items, stream sources -> silver.
+  streaming:
+    <<: *lakehouse
+    profiles: [stream]
+    command: ["python", "-m", "t4a", "stream"]
+    environment:
+      <<: *env
+      SPARK_DRIVER_MEMORY: ${STREAM_DRIVER_MEMORY:-2g}   # leaves room for the workbench
+      SPARK_SHUFFLE_PARTITIONS: "6"                      # small micro-batches
+    ports: ["4041:4040"]
+    restart: unless-stopped
+
+  simulator:
+    <<: *lakehouse
+    profiles: [stream]
+    command: ["python", "-m", "t4a", "simulate", "--speedup", "${SIM_SPEEDUP:-60}"]
+    restart: unless-stopped
+
+  review-replay:
+    <<: *lakehouse
+    profiles: [stream]
+    command: ["python", "-m", "t4a", "replay", "--speedup", "${REPLAY_SPEEDUP:-3600}"]
+    restart: on-failure
+
+  feedback:
+    <<: *lakehouse
+    profiles: [stream]
+    command: ["python", "-m", "t4a", "feedback"]
+    restart: unless-stopped
+
+volumes:
+  kafka-data:
+  lake:
