@@ -1,0 +1,33 @@
+{
+  "build_id": "7b97a7548028",
+  "built_at": "2026-12-03T20:21:15+00:00",
+  "source_versions": {
+    "gold.interactions": 1,
+    "gold.user_features": 1,
+    "gold.item_features": 1,
+    "gold.items": 1
+  },
+  "as_of_timestamp": null,
+  "time": {
+    "stream_start": "2023-07-01",
+    "label_start": "2020-01-01",
+    "val_start": "2023-01-01",
+    "test_start": "2023-04-01",
+    "label_end": "2023-06-30"
+  },
+  "splits": {
+    "train": {
+      "rows": 593229,
+      "cold_user_share": 0.0567
+    },
+    "test": {
+      "rows": 85761,
+      "cold_user_share": 0.0057
+    },
+    "val": {
+      "rows": 80370,
+      "cold_user_share": 0.008
+    }
+  },
+  "training_set_version": 0
+}
