@@ -1,0 +1,33 @@
+kind: delta_table
+name: silver.events
+version: 1.0.0
+owner: T4-A
+consumers: [T4-C]
+location: lake/silver/events
+format: delta
+description: >
+  Validated click-stream events (session simulator + recommendation feedback). T4-C computes
+  click-through rate per A/B variant from the rows with channel = 'rec'.
+partitioning: [event_date]
+update_frequency: continuous, one micro-batch every streaming.silver_trigger_seconds (60 s)
+primary_key: [event_id]
+schema:
+  - {name: event_id,    type: string,        nullable: false}
+  - {name: session_id,  type: string,        nullable: false}
+  - {name: user_id,     type: string,        nullable: false}
+  - {name: parent_asin, type: string,        nullable: false}
+  - {name: category,    type: string,        nullable: true}
+  - {name: event_type,  type: string,        nullable: false, description: "view | add_to_cart | purchase | rec_click"}
+  - {name: event_ts,    type: timestamp,     nullable: false}
+  - {name: produced_at, type: timestamp,     nullable: true}
+  - {name: price,       type: double,        nullable: true}
+  - {name: channel,     type: string,        nullable: true,  description: "organic | rec"}
+  - {name: variant,     type: string,        nullable: true}
+  - {name: request_id,  type: string,        nullable: true,  description: request_id of the rec_impressions message}
+  - {name: run_id,      type: string,        nullable: true}
+  - {name: kafka_ts,    type: timestamp,     nullable: true}
+  - {name: _ingest_ts,  type: timestamp,     nullable: false}
+  - {name: in_catalog,  type: boolean,       nullable: false}
+  - {name: dq_warnings, type: array<string>, nullable: true}
+  - {name: event_date,  type: date,          nullable: false}
+change_policy: pull request approved by T4-A and T4-C

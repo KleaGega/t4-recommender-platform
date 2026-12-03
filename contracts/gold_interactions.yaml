@@ -1,0 +1,37 @@
+kind: delta_table
+name: gold.interactions
+version: 1.0.0
+owner: T4-A
+consumers: [T4-B, T4-C]
+location: lake/gold/interactions
+format: delta
+description: >
+  Every user-item interaction in one schema: reviews (explicit rating) and simulated
+  click-stream events (implicit feedback). Single source for model training (T4-B).
+partitioning: [category]
+clustering: ZORDER BY (user_id)
+update_frequency: >
+  Rebuilt by the batch pipeline (python -m t4a gold) at least daily; click-stream events are
+  included up to the last silver micro-batch.
+primary_key: [interaction_id]
+schema:
+  - {name: interaction_id, type: string,    nullable: false, description: "r_<review hash> or e_<event_id>"}
+  - {name: user_id,        type: string,    nullable: false, description: Amazon user id}
+  - {name: parent_asin,    type: string,    nullable: false, description: Amazon parent item id}
+  - {name: user_idx,       type: int,       nullable: false, description: "stable integer id (gold.id_map_users) for Spark ALS"}
+  - {name: item_idx,       type: int,       nullable: false, description: "stable integer id (gold.id_map_items) for Spark ALS"}
+  - {name: event_type,     type: string,    nullable: false, description: "review | view | add_to_cart | purchase | rec_click"}
+  - {name: rating,         type: double,    nullable: true,  description: "1-5 stars, reviews only"}
+  - {name: weight,         type: double,    nullable: false, description: "implicit strength: rating for reviews, interactions.weights otherwise"}
+  - {name: event_ts,       type: timestamp, nullable: false, description: event time (UTC)}
+  - {name: event_date,     type: date,      nullable: false, description: date of event_ts}
+  - {name: category,       type: string,    nullable: false, description: Amazon Reviews 2023 category}
+  - {name: source,         type: string,    nullable: false, description: "reviews_batch | reviews_stream | clickstream"}
+  - {name: channel,        type: string,    nullable: false, description: "organic | rec (caused by a served recommendation)"}
+  - {name: variant,        type: string,    nullable: true,  description: "A/B variant of T4-C when channel = rec"}
+  - {name: ingested_at,    type: timestamp, nullable: false, description: time the row entered bronze}
+quality_guarantees:
+  - every row passed the silver quality rules (silver.quality_log)
+  - interaction_id unique; rating in [1, 5] when present
+  - user_idx / item_idx never change for an existing id (append-only id maps)
+change_policy: pull request approved by T4-A and every consumer group

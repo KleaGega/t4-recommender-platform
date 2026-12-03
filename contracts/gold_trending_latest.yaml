@@ -1,0 +1,30 @@
+kind: delta_table
+name: gold.trending_latest
+version: 1.0.0
+owner: T4-A
+consumers: [T4-C]
+location: lake/gold/trending_latest
+format: delta
+description: >
+  Top-N trending items per category in the most recent finished sliding window (1 hour window
+  sliding every 5 minutes, on event time, watermark 10 minutes). All windows of the last 7 days
+  are kept in gold.trending_items. score = views + 2 rec_clicks + 3 carts + 5 purchases.
+  Use as candidate source or popularity fallback in the serving API.
+partitioning: []
+update_frequency: every streaming micro-batch (10 s)
+primary_key: [category, rank]
+schema:
+  - {name: window_start, type: timestamp, nullable: false}
+  - {name: window_end,   type: timestamp, nullable: false}
+  - {name: parent_asin,  type: string,    nullable: false}
+  - {name: category,     type: string,    nullable: true}
+  - {name: views,        type: bigint,    nullable: false}
+  - {name: carts,        type: bigint,    nullable: false}
+  - {name: purchases,    type: bigint,    nullable: false}
+  - {name: rec_clicks,   type: bigint,    nullable: false}
+  - {name: users,        type: bigint,    nullable: false}
+  - {name: score,        type: double,    nullable: false}
+  - {name: updated_at,   type: timestamp, nullable: false}
+  - {name: rank,         type: int,       nullable: false}
+  - {name: refreshed_at, type: timestamp, nullable: false}
+change_policy: pull request approved by T4-A and T4-C
