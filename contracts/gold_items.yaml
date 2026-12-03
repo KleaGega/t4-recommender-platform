@@ -1,0 +1,28 @@
+kind: delta_table
+name: gold.items
+version: 1.0.0
+owner: T4-A
+consumers: [T4-B, T4-C]
+location: lake/gold/items
+format: delta
+description: Item catalogue with text, for content-based and hybrid models and for display in T4-C.
+partitioning: []
+update_frequency: rebuilt with gold.interactions
+primary_key: [parent_asin]
+schema:
+  - {name: parent_asin,         type: string,        nullable: false}
+  - {name: item_idx,            type: int,           nullable: false}
+  - {name: category,            type: string,        nullable: false}
+  - {name: main_category,       type: string,        nullable: true}
+  - {name: title,               type: string,        nullable: true}
+  - {name: store,               type: string,        nullable: true}
+  - {name: price,               type: double,        nullable: true, description: "USD, null when unknown"}
+  - {name: categories,          type: array<string>, nullable: true}
+  - {name: features_text,       type: string,        nullable: true}
+  - {name: description_text,    type: string,        nullable: true}
+  - {name: meta_average_rating, type: double,        nullable: true, description: "CRAWL-TIME SNAPSHOT (2023), never a training feature: it leaks the future"}
+  - {name: meta_rating_number,  type: bigint,        nullable: true, description: "CRAWL-TIME SNAPSHOT (2023), never a training feature"}
+  - {name: updated_at,          type: timestamp,     nullable: false}
+quality_guarantees:
+  - parent_asin unique; price >= 0 when present
+change_policy: pull request approved by T4-A and every consumer group

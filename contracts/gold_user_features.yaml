@@ -1,0 +1,36 @@
+kind: delta_table
+name: gold.user_features
+version: 1.0.0
+owner: T4-A
+consumers: [T4-B, T4-C]
+location: lake/gold/user_features
+format: delta
+description: >
+  Event-time feature snapshots: one row per (user_id, feature_date) for every day with
+  activity, aggregating ALL interactions with event_date <= feature_date. For a label on day D
+  use the latest row with feature_date < D (t4a.pit.asof_join does exactly this).
+  T4-C: the row with the latest feature_date is the current online profile of a user.
+partitioning: []
+clustering: ZORDER BY (user_id)
+update_frequency: rebuilt after gold.interactions
+primary_key: [user_id, feature_date]
+schema:
+  - {name: user_id,          type: string,    nullable: false}
+  - {name: feature_date,     type: date,      nullable: false}
+  - {name: n_events,         type: bigint,    nullable: false}
+  - {name: n_reviews,        type: bigint,    nullable: false}
+  - {name: n_views,          type: bigint,    nullable: false}
+  - {name: n_carts,          type: bigint,    nullable: false}
+  - {name: n_purchases,      type: bigint,    nullable: false}
+  - {name: n_rec_clicks,     type: bigint,    nullable: false}
+  - {name: n_ratings,        type: bigint,    nullable: false}
+  - {name: avg_rating,       type: double,    nullable: true, description: null until the first rating}
+  - {name: total_weight,     type: double,    nullable: false}
+  - {name: n_distinct_items, type: bigint,    nullable: false}
+  - {name: first_event_ts,   type: timestamp, nullable: false}
+  - {name: last_event_ts,    type: timestamp, nullable: false}
+extra_columns: "share_<category> (double): share of the user's events per configured category, e.g. share_video_games"
+quality_guarantees:
+  - counters are cumulative and never decrease over feature_date
+  - (user_id, feature_date) unique
+change_policy: pull request approved by T4-A and every consumer group

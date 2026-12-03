@@ -1,0 +1,25 @@
+kind: kafka_topic
+name: clicks
+version: 1.0.0
+owner: "T4-A (producers: session simulator, feedback simulator)"
+consumers: [T4-A streaming app, T4-C (optional live consumer)]
+partitions: 6
+key: user_id (per-user ordering)
+retention: 7 days
+format: JSON, one event per message
+schema:
+  schema_version: int (1)
+  event_id: string, unique
+  session_id: string
+  user_id: string
+  parent_asin: string
+  category: string
+  event_type: "view | add_to_cart | purchase | rec_click"
+  event_ts_ms: long, event time, epoch milliseconds UTC
+  produced_at_ms: long, producer wall clock, epoch milliseconds
+  price: double or null
+  channel: "organic | rec"
+  variant: string or null (A/B variant when channel = rec)
+  request_id: string or null (rec_impressions.request_id when channel = rec)
+  run_id: string
+guarantees: at-least-once (idempotent producer); consumers deduplicate on event_id

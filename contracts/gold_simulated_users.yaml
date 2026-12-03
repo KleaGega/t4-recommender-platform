@@ -1,0 +1,26 @@
+kind: delta_table
+name: gold.simulated_users
+version: 1.0.0
+owner: T4-A
+consumers: [T4-C]
+location: lake/gold/simulated_users
+format: delta
+description: >
+  The simulated user population: real users with history. The session simulator and the
+  recommendation feedback simulator act as these users; T4-C assigns them to A/B variants.
+partitioning: []
+update_frequency: python -m t4a population (deterministic for a given population.seed)
+primary_key: [sim_user_id]
+schema:
+  - {name: sim_user_id,          type: string,               nullable: false, description: equals user_id}
+  - {name: user_id,              type: string,               nullable: false}
+  - {name: user_idx,             type: int,                  nullable: false}
+  - {name: persona,              type: string,               nullable: false, description: "browser | regular | buyer"}
+  - {name: category_affinity,    type: "map<string,double>", nullable: false, description: probability per category (sums to 1)}
+  - {name: sessions_per_day,     type: double,               nullable: false}
+  - {name: price_sensitivity,    type: double,               nullable: false}
+  - {name: history_interactions, type: bigint,               nullable: false}
+  - {name: history_avg_rating,   type: double,               nullable: true}
+  - {name: population_seed,      type: int,                  nullable: false}
+  - {name: created_at,           type: timestamp,            nullable: false}
+change_policy: pull request approved by T4-A and T4-C
