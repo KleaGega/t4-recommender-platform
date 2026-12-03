@@ -1,0 +1,19 @@
+kind: kafka_topic
+name: rec_impressions
+version: 0.1.0   # PROPOSAL by T4-A, to be confirmed by T4-C in a pull request
+owner: "T4-C (producer: recommendation API)"
+consumers: [T4-A feedback simulator, T4-C A/B analysis]
+partitions: 6
+key: user_id
+format: JSON, one message per served recommendation list
+schema:
+  request_id: string, unique per API call
+  user_id: string (a gold.simulated_users.user_id)
+  variant: string, A/B variant
+  model_version: string (MLflow model version)
+  items: list of parent_asin strings in ranked order (or objects with a parent_asin field)
+  served_at_ms: long, epoch milliseconds
+semantics: >
+  For every message the feedback simulator emits rec_click / add_to_cart / purchase events to
+  `clicks` with channel = rec and the same variant and request_id.
+  CTR(variant) = impressions with at least one rec_click / impressions of the variant.

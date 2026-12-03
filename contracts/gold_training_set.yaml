@@ -1,0 +1,55 @@
+kind: delta_table
+name: gold.training_set
+version: 1.0.0
+owner: T4-A
+consumers: [T4-B]
+location: lake/gold/training_set
+format: delta
+description: >
+  Point-in-time correct training examples. Labels are interactions of the types in
+  interactions.label_event_types between time.label_start and time.label_end. Every label gets
+  the user and item features of the latest day strictly BEFORE the label day. Source tables are
+  read at pinned Delta versions, recorded in lake/gold/_manifests/training_set_manifest.json and
+  in the Delta commit userMetadata, so the set can be rebuilt exactly:
+  python -m t4a training-set --versions '<source_versions json>'.
+partitioning: [split]
+split: "train: label_date < time.val_start; val: label_date < time.test_start; test: otherwise"
+update_frequency: on demand, after each gold rebuild
+primary_key: [label_id]
+schema:
+  - {name: label_id,           type: string,    nullable: false, description: interaction_id of the label}
+  - {name: user_id,            type: string,    nullable: false}
+  - {name: parent_asin,        type: string,    nullable: false}
+  - {name: user_idx,           type: int,       nullable: false}
+  - {name: item_idx,           type: int,       nullable: false}
+  - {name: label_type,         type: string,    nullable: false, description: "review | purchase"}
+  - {name: rating,             type: double,    nullable: true,  description: explicit label (reviews)}
+  - {name: weight,             type: double,    nullable: false}
+  - {name: label_implicit,     type: int,       nullable: false, description: always 1 (positive interaction)}
+  - {name: label_ts,           type: timestamp, nullable: false}
+  - {name: label_date,         type: date,      nullable: false}
+  - {name: category,           type: string,    nullable: false}
+  - {name: u_feature_date,     type: date,      nullable: true,  description: "null = cold-start user (no history before the label day)"}
+  - {name: u_n_events,         type: bigint,    nullable: true}
+  - {name: u_n_reviews,        type: bigint,    nullable: true}
+  - {name: u_avg_rating,       type: double,    nullable: true}
+  - {name: u_n_distinct_items, type: bigint,    nullable: true}
+  - {name: u_days_since_last,  type: int,       nullable: true}
+  - {name: u_tenure_days,      type: int,       nullable: true}
+  - {name: i_feature_date,     type: date,      nullable: true,  description: "null = cold-start item"}
+  - {name: i_n_events,         type: bigint,    nullable: true}
+  - {name: i_avg_rating,       type: double,    nullable: true}
+  - {name: i_n_distinct_users, type: bigint,    nullable: true}
+  - {name: i_age_days,         type: int,       nullable: true}
+  - {name: i_price,            type: double,    nullable: true}
+  - {name: i_store,            type: string,    nullable: true}
+  - {name: i_main_category,    type: string,    nullable: true}
+  - {name: is_cold_user,       type: boolean,   nullable: false}
+  - {name: is_cold_item,       type: boolean,   nullable: false}
+  - {name: split,              type: string,    nullable: false, description: "train | val | test"}
+  - {name: build_id,           type: string,    nullable: false}
+extra_columns: every other column of gold.user_features / gold.item_features, prefixed u_ / i_
+quality_guarantees:
+  - "no leakage: u_feature_date < label_date and i_feature_date < label_date (tests/test_point_in_time.py)"
+  - rebuilding with the manifest's source_versions gives the identical set
+change_policy: pull request approved by T4-A and T4-B

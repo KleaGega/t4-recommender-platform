@@ -1,0 +1,13 @@
+kind: kafka_topic
+name: reviews
+version: 1.0.0
+owner: "T4-A (producer: review replay)"
+consumers: [T4-A streaming app]
+partitions: 6
+key: user_id
+format: >
+  JSON: the raw Amazon Reviews 2023 review record (rating, title, text, images, asin,
+  parent_asin, user_id, timestamp, helpful_vote, verified_purchase) plus category,
+  produced_at_ms and run_id. Replayed in timestamp order from time.stream_start on, with the
+  real gaps between reviews divided by the speed-up factor.
+guarantees: at-least-once; review_id = sha256(user_id|parent_asin|timestamp) deduplicates in silver

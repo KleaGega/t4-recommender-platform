@@ -1,0 +1,33 @@
+kind: delta_table
+name: gold.item_features
+version: 1.0.0
+owner: T4-A
+consumers: [T4-B, T4-C]
+location: lake/gold/item_features
+format: delta
+description: >
+  Event-time feature snapshots per item: one row per (parent_asin, feature_date) for every day
+  with activity, aggregating ALL interactions with event_date <= feature_date.
+partitioning: []
+clustering: ZORDER BY (parent_asin)
+update_frequency: rebuilt after gold.interactions
+primary_key: [parent_asin, feature_date]
+schema:
+  - {name: parent_asin,      type: string,    nullable: false}
+  - {name: feature_date,     type: date,      nullable: false}
+  - {name: n_events,         type: bigint,    nullable: false}
+  - {name: n_reviews,        type: bigint,    nullable: false}
+  - {name: n_views,          type: bigint,    nullable: false}
+  - {name: n_carts,          type: bigint,    nullable: false}
+  - {name: n_purchases,      type: bigint,    nullable: false}
+  - {name: n_rec_clicks,     type: bigint,    nullable: false}
+  - {name: n_ratings,        type: bigint,    nullable: false}
+  - {name: avg_rating,       type: double,    nullable: true}
+  - {name: total_weight,     type: double,    nullable: false}
+  - {name: n_distinct_users, type: bigint,    nullable: false}
+  - {name: first_event_ts,   type: timestamp, nullable: false}
+  - {name: last_event_ts,    type: timestamp, nullable: false}
+quality_guarantees:
+  - counters are cumulative and never decrease over feature_date
+  - (parent_asin, feature_date) unique
+change_policy: pull request approved by T4-A and every consumer group
