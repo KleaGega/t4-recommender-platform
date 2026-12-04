@@ -42,3 +42,31 @@ train = pd.read_parquet("handover/parquet/training_set")      # or spark.read.pa
 ```
 
 Check a delivery against the contracts: `python -m t4a validate`.
+
+-----------------------------------------------------------------------------------------------------------------------------
+
+## Agreed data volume (T4-A, December 2026)
+
+**Source.** Amazon Reviews 2023 (McAuley Lab; Hou et al., 2024, arXiv:2403.03952), reviews and item metadata.
+
+**Categories.** `All_Beauty` and `Digital_Music` (2 of the 2-4 categories suggested for Topic 4). The size was chosen to fit the free resources of our laptops (limited disk and about 3.6 GB RAM for Docker). This choice is to be confirmed with T4-B and T4-C. If they need more volume, a third category can be added with `--categories` and `conf/pipeline.yaml`.
+
+**Volume in the gold layer** (checked by `.\t4a.ps1 validate`, all data contracts OK on 2026-12-04):
+
+| Table | Rows |
+|---|---|
+| gold.interactions | 821,952 |
+| gold.items | 183,127 |
+| gold.user_features | 805,050 |
+| gold.item_features | 777,410 |
+| gold.training_set | 353,977 |
+| gold.simulated_users | 5,000 |
+
+**Known limitations.** The data are sparse (about 1.1 interactions per user). The share of cold-start users is 0.88 in train, 0.87 in val and 0.93 in test, and the test split has 4,170 rows. T4-B may apply a k-core filter or use MovieLens 32M for quick experiments.
+
+**How to obtain the data.** Raw data and exports are not stored in Git. Download and rebuild with:
+
+    python -m t4a.data.download --categories "All_Beauty,Digital_Music"
+    .\t4a.ps1 batch
+
+A full export for T4-B and T4-C is created with `.\t4a.ps1 handover` and shared outside Git as `full_20261204.zip`.
