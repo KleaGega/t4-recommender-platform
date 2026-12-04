@@ -1,8 +1,8 @@
 # T4-A pipeline configuration. Every job reads this file (override with T4A_CONFIG).
 # Environment overrides: T4A_LAKE, T4A_RAW, T4A_CATEGORIES (comma separated), KAFKA_BOOTSTRAP.
 
-# Amazon Reviews 2023 categories agreed with T4-B and T4-C (see contracts/README.md).
-categories: [All_Beauty, Video_Games, Musical_Instruments]
+# 2 categories chosen for laptop disk/RAM limits; to be confirmed with T4-B and T4-C (see contracts/README.md).
+categories: [All_Beauty, Digital_Music]
 
 paths:            # relative paths are resolved against the repository root
   raw: data/raw
