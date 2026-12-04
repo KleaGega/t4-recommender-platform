@@ -1,0 +1,17 @@
+﻿:: loading settings :: url = jar:file:/usr/local/lib/python3.11/site-packages/pyspark/jars/ivy-2.5.1.jar!/org/apache/ivy/core/settings/ivysettings.xml
+[contract] gold.interactions: 821,952 rows checked
+[contract] gold_interactions.yaml       OK
+[contract] gold.item_features: 777,410 rows checked
+[contract] gold_item_features.yaml      OK
+[contract] gold.items: 183,127 rows checked
+[contract] gold_items.yaml              OK
+[contract] gold.simulated_users: 5,000 rows checked
+[contract] gold_simulated_users.yaml    OK
+[contract] gold.training_set: 353,977 rows checked
+[contract] gold_training_set.yaml       OK
+[contract] gold.trending_latest: 100 rows checked
+[contract] gold_trending_latest.yaml    OK
+[contract] gold.user_features: 805,050 rows checked
+[contract] gold_user_features.yaml      OK
+[contract] silver.events: 57,900 rows checked
+[contract] silver_events.yaml           OK
