@@ -1,6 +1,6 @@
 kind: kafka_topic
 name: rec_impressions
-version: 0.1.0   # PROPOSAL by T4-A, to be confirmed by T4-C in a pull request
+version: 1.0.0   # agreed by T4-A and T4-C
 owner: "T4-C (producer: recommendation API)"
 consumers: [T4-A feedback simulator, T4-C A/B analysis]
 partitions: 6
