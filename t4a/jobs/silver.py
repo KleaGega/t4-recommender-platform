@@ -150,7 +150,8 @@ FLOWS = {
 def start_flow(spark: SparkSession, name: str, continuous: bool = False, run_id: str | None = None):
     source, factory, _ = FLOWS[name]
     run_id = run_id or uuid.uuid4().hex[:12]
-    writer = (spark.readStream.format("delta").option("maxFilesPerTrigger", 200).load(tables.path(source))
+    max_files = config.load()["streaming"].get("silver_max_files_per_trigger", 200)
+    writer = (spark.readStream.format("delta").option("maxFilesPerTrigger", max_files).load(tables.path(source))
               .writeStream.queryName(name)
               .option("checkpointLocation", tables.checkpoint(name))
               .foreachBatch(factory(spark, run_id)))
