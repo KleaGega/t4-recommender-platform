@@ -1,8 +1,8 @@
 # T4-A pipeline configuration. Every job reads this file (override with T4A_CONFIG).
 # Environment overrides: T4A_LAKE, T4A_RAW, T4A_CATEGORIES (comma separated), KAFKA_BOOTSTRAP.
 
-# 2 categories chosen for laptop disk/RAM limits; to be confirmed with T4-B and T4-C (see contracts/README.md).
-categories: [All_Beauty, Digital_Music]
+# 3 categories (2-4 required); Video_Games added for denser user-item data (see contracts/README.md).
+categories: [All_Beauty, Digital_Music, Video_Games]
 
 paths:            # relative paths are resolved against the repository root
   raw: data/raw
@@ -79,3 +79,4 @@ streaming:
   trending_top_n: 50
   trending_retention_days: 7
   silver_trigger_seconds: 60
+  silver_max_files_per_trigger: 2   # bronze files per silver micro-batch; bounds driver memory on real data
