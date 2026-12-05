@@ -49,24 +49,29 @@ Check a delivery against the contracts: `python -m t4a validate`.
 
 **Source.** Amazon Reviews 2023 (McAuley Lab; Hou et al., 2024, arXiv:2403.03952), reviews and item metadata.
 
-**Categories.** `All_Beauty` and `Digital_Music` (2 of the 2-4 categories suggested for Topic 4). The size was chosen to fit the free resources of our laptops (limited disk and about 3.6 GB RAM for Docker). This choice is to be confirmed with T4-B and T4-C. If they need more volume, a third category can be added with `--categories` and `conf/pipeline.yaml`.
+**Categories.** `All_Beauty`, `Digital_Music` and `Video_Games` (3 of the 2-4 categories suggested for Topic 4). `Video_Games` was added on 2026-12-05 to get denser user-item data. The size fits a laptop with about 14 GB RAM (6.7 GB for Docker); silver reads at most 2 bronze files per micro-batch (`streaming.silver_max_files_per_trigger`) to keep the driver within that memory.
 
-**Volume in the gold layer** (checked by `.\t4a.ps1 validate`, all data contracts OK on 2026-12-04):
+**Volume** (checked by `.\t4a.ps1 validate`, all 8 data contracts OK on 2026-12-05):
 
 | Table | Rows |
 |---|---|
-| gold.interactions | 821,952 |
-| gold.items | 183,127 |
-| gold.user_features | 805,050 |
-| gold.item_features | 777,410 |
-| gold.training_set | 353,977 |
+| bronze.reviews | 5,456,577 |
+| gold.interactions | 5,379,217 (3,407,132 users, 320,396 items) |
+| gold.items | 320,396 |
+| gold.user_features | 4,671,565 |
+| gold.item_features | 4,192,779 |
+| gold.training_set | 1,902,272 (train 1,721,522 / val 129,050 / test 51,700) |
 | gold.simulated_users | 5,000 |
+| silver.events (streaming, short demo run) | 46,460 |
+| gold.trending_latest (streaming) | 150 (top 50 per category) |
 
-**Known limitations.** The data are sparse (about 1.1 interactions per user). The share of cold-start users is 0.88 in train, 0.87 in val and 0.93 in test, and the test split has 4,170 rows. T4-B may apply a k-core filter or use MovieLens 32M for quick experiments.
+The batch pipeline needs about 25 minutes on this machine (silver.reviews alone about 16 minutes).
+
+**Known limitations.** The data are still sparse (about 1.6 interactions per user). The share of cold-start users is 0.71 in train, 0.63 in val and 0.72 in test. T4-B may apply a k-core filter or use MovieLens 32M for quick experiments.
 
 **How to obtain the data.** Raw data and exports are not stored in Git. Download and rebuild with:
 
-    python -m t4a.data.download --categories "All_Beauty,Digital_Music"
+    python -m t4a.data.download --categories "All_Beauty,Digital_Music,Video_Games"
     .\t4a.ps1 batch
 
-A full export for T4-B and T4-C is created with `.\t4a.ps1 handover` and shared outside Git as `full_20261204.zip`.
+A full export for T4-B and T4-C is created with `.\t4a.ps1 handover` and shared outside Git as `full_20261205.zip`.

@@ -1,11 +1,11 @@
 {
-  "build_id": "57164a2c2ec6",
-  "built_at": "2026-12-04T20:47:26+00:00",
+  "build_id": "2649e4703a1f",
+  "built_at": "2026-12-05T15:59:23+00:00",
   "source_versions": {
-    "gold.interactions": 4,
-    "gold.user_features": 3,
-    "gold.item_features": 2,
-    "gold.items": 3
+    "gold.interactions": 0,
+    "gold.user_features": 0,
+    "gold.item_features": 0,
+    "gold.items": 0
   },
   "as_of_timestamp": null,
   "time": {
@@ -17,16 +17,16 @@
   },
   "splits": {
     "train": {
-      "rows": 337219,
-      "cold_user_share": 0.8842
-    },
-    "test": {
-      "rows": 4170,
-      "cold_user_share": 0.9312
+      "rows": 1721522,
+      "cold_user_share": 0.7122
     },
     "val": {
-      "rows": 12588,
-      "cold_user_share": 0.8704
+      "rows": 129050,
+      "cold_user_share": 0.6305
+    },
+    "test": {
+      "rows": 51700,
+      "cold_user_share": 0.7171
     }
   },
   "training_set_version": 0
