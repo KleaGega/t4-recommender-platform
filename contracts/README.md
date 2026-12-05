@@ -74,4 +74,4 @@ The batch pipeline needs about 25 minutes on this machine (silver.reviews alone 
     python -m t4a.data.download --categories "All_Beauty,Digital_Music,Video_Games"
     .\t4a.ps1 batch
 
-A full export for T4-B and T4-C is created with `.\t4a.ps1 handover` and shared outside Git as `full_20261205.zip`.
+A full export for T4-B and T4-C is created with `.\t4a.ps1 handover` (writes `data/handover/full_<date>.zip`) and shared outside Git as `t4B-fullData.zip` (export of 2026-12-05).
