@@ -1,0 +1,17 @@
+# python -m t4a validate, 5 December 2026, real data (All_Beauty, Digital_Music, Video_Games)
+[contract] gold.interactions: 5,379,217 rows checked
+[contract] gold_interactions.yaml       OK
+[contract] gold.item_features: 4,192,779 rows checked
+[contract] gold_item_features.yaml      OK
+[contract] gold.items: 320,396 rows checked
+[contract] gold_items.yaml              OK
+[contract] gold.simulated_users: 5,000 rows checked
+[contract] gold_simulated_users.yaml    OK
+[contract] gold.training_set: 1,902,272 rows checked
+[contract] gold_training_set.yaml       OK
+[contract] gold.trending_latest: 150 rows checked
+[contract] gold_trending_latest.yaml    OK
+[contract] gold.user_features: 4,671,565 rows checked
+[contract] gold_user_features.yaml      OK
+[contract] silver.events: 46,460 rows checked
+[contract] silver_events.yaml           OK

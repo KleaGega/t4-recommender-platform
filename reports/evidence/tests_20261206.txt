@@ -1,0 +1,3 @@
+# docker compose exec workbench pytest -q ..., 6 December 2026 (after the real-data changes)
+tests/test_point_in_time.py:  5 passed in 69.70s (0:01:09)
+tests/ (all):                 17 passed in 132.55s (0:02:12)
