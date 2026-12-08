@@ -1,0 +1,15 @@
+# Batch pipeline metrics on real data, 5 December 2026 (from the [metrics] log lines)
+silver_items        rows_out 320,396                                        3.82 s
+silver_reviews      rows_out 5,379,217 (7 micro-batches, 2 bronze files each) 938.99 s
+  z_unique_review_id dropped 61,853 duplicates; r08_text_length_reasonable warned 158; r07 dropped 1
+gold_interactions   rows_out 5,379,217, users 3,407,132, items 320,396      74.13 s
+gold_items          rows_out 320,396                                        5.86 s
+features            gold.user_features 4,671,565 rows                       41.28 s
+features            gold.item_features 4,192,779 rows                       32.03 s
+training_set        train 1,721,522 / val 129,050 / test 51,700, cold-user share 0.712 / 0.630 / 0.717   117.4 s
+population          5,000 simulated users, 319,436 items exported           64.57 s
+replay_prep         15,229 reviews from 2023-07-01                          36.04 s
+optimize            silver.reviews 27 -> 3 files (98.4 s); gold.interactions 54 -> 3 files (36.5 s);
+                    gold.training_set 48 -> 3 files (33.5 s); 9 tables in about 6 minutes
+Point-in-time check on gold.training_set: 0 duplicate label_id, 0 rows with u/i_feature_date >= label_date
+5-core of gold.interactions: 825,521 pairs, 95,774 users, 26,662 items

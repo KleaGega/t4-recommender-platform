@@ -1,0 +1,8 @@
+# A/B loop on real data, 6 December 2026: python -m t4a feedback-stub --n 2000 --rate 200
+# (A = most popular items, B = items of the user's favourite category), feedback simulator running.
+# Checked by reading the Kafka topics rec_impressions and clicks (channel = rec).
+IMPRESSIONS 2000 {'A': 1008, 'B': 992}
+REC EVENTS 701 {'rec_click': 555, 'add_to_cart': 96, 'purchase': 50}
+CHECK unknown request_id 0 | variant mismatch 0 | item not in served list 0 | user mismatch 0
+CTR variant A: 223/1008 = 22.1%  (95% CI 19.6% .. 24.7%)  purchases=23
+CTR variant B: 281/992 = 28.3%  (95% CI 25.5% .. 31.1%)  purchases=27
