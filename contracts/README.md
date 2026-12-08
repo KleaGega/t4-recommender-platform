@@ -14,7 +14,7 @@ request approved by both groups it connects**; bump `version` (major = breaking 
 | `silver_events.yaml` | validated click-stream (CTR per variant) | T4-A → T4-C |
 | `gold_trending_latest.yaml` | streaming top-N per category | T4-A → T4-C |
 | `kafka_clicks.yaml`, `kafka_reviews.yaml` | Kafka topics | T4-A → T4-A streaming / T4-C |
-| `kafka_rec_impressions.yaml` | served recommendation lists (**proposal**) | T4-C → T4-A feedback simulator |
+| `kafka_rec_impressions.yaml` | served recommendation lists | T4-C → T4-A feedback simulator |
 
 ## Shared baseline (agreed for the whole topic)
 

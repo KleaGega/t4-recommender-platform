@@ -119,7 +119,7 @@ after late data arrived, while a rebuild on the latest versions changes.
 | `gold.simulated_users`, `silver.events` | T4-C | A/B population, CTR per variant |
 | `gold.trending_latest` | T4-C | streaming top-N per category (fallback / candidates) |
 | Kafka `clicks`, `reviews` | T4-A, T4-C | JSON events |
-| Kafka `rec_impressions` (proposal) | T4-A ← T4-C | served lists → simulated clicks (closes the A/B loop) |
+| Kafka `rec_impressions` | T4-A ← T4-C | served lists → simulated clicks (closes the A/B loop) |
 
 `python -m t4a validate` checks types, non-null columns and primary keys of every Delta contract.
 A contract changes only through a pull request approved by both groups.
